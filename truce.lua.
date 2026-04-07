@@ -1,0 +1,113 @@
+-- // TRUCE HUB | VERSION 1.0
+-- // HAND-MADE BY GAJI
+-- // COMPATIBLE: MOBILE & PC
+
+local Truce = loadstring(game:HttpGet('https://raw.githubusercontent.com/truce037-maker/Roblox-scripts/main/ui.lua'))()
+
+local win = Truce:CreateWindow({
+   Name = "TRUCE SCRIPT HUB",
+   LoadingTitle = "Truce System Booting...",
+   LoadingSubtitle = "Created by Gaji",
+   ConfigurationSaving = {
+      Enabled = true,
+      FolderName = "Truce_Data"
+   },
+   KeySystem = false
+})
+
+-- // Settings
+local lp = game.Players.LocalPlayer
+local cam = workspace.CurrentCamera
+local rs = game:GetService("RunService")
+
+local aim = false
+local team = true
+local esp = false
+local part = "Head"
+local fov = 150
+local smooth = 0.08
+
+-- // Main Tab
+local main = win:CreateTab("Main", 4483362458)
+
+main:CreateSection("Combat")
+
+main:CreateToggle({
+   Name = "Truce Aimbot",
+   CurrentValue = false,
+   Callback = function(v) aim = v end,
+})
+
+main:CreateDropdown({
+   Name = "Aim Target",
+   Options = {"Head", "HumanoidRootPart"},
+   CurrentOption = {"Head"},
+   Callback = function(v) part = v[1] end,
+})
+
+main:CreateSlider({
+   Name = "FOV Radius",
+   Range = {50, 800},
+   Increment = 10,
+   CurrentValue = 150,
+   Callback = function(v) fov = v end,
+})
+
+main:CreateSection("Visuals")
+
+main:CreateToggle({
+   Name = "Player ESP",
+   CurrentValue = false,
+   Callback = function(v) 
+       esp = v 
+       if not v then
+           for _, p in pairs(game.Players:GetPlayers()) do
+               if p.Character and p.Character:FindFirstChild("TruceHighlight") then
+                   p.Character.TruceHighlight:Destroy()
+               end
+           end
+       end
+   end,
+})
+
+-- // Engine
+local function getClosest()
+    local t = nil
+    local d = fov
+    for _, v in pairs(game.Players:GetPlayers()) do
+        if v ~= lp and v.Character and v.Character:FindFirstChild(part) and v.Character:FindFirstChild("Humanoid") and v.Character.Humanoid.Health > 0 then
+            if team and v.Team == lp.Team then continue end
+            local p, on = cam:WorldToScreenPoint(v.Character[part].Position)
+            if on then
+                local m = (Vector2.new(p.X, p.Y) - Vector2.new(cam.ViewportSize.X/2, cam.ViewportSize.Y/2)).Magnitude
+                if m < d then t = v d = m end
+            end
+        end
+    end
+    return t
+end
+
+rs.RenderStepped:Connect(function()
+    if aim then
+        local target = getClosest()
+        if target then
+            cam.CFrame = cam.CFrame:Lerp(CFrame.new(cam.CFrame.Position, target.Character[part].Position), smooth)
+        end
+    end
+    
+    if esp then
+        for _, v in pairs(game.Players:GetPlayers()) do
+            if v ~= lp and v.Character and not v.Character:FindFirstChild("TruceHighlight") then
+                local h = Instance.new("Highlight")
+                h.Name = "TruceHighlight"
+                h.Parent = v.Character
+                h.FillColor = Color3.fromRGB(0, 255, 255)
+                h.OutlineColor = Color3.fromRGB(255, 255, 255)
+                h.FillTransparency = 0.5
+            end
+        end
+    end
+end)
+
+Truce:Notify({Title = "Truce Hub", Content = "Welcome, Gaji", Duration = 3})
+
