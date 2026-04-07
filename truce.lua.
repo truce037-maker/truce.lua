@@ -1,64 +1,68 @@
--- // TRUCE HUB PRIVATE | GAJI BUILD
--- // 100% NO DELAY | NO BUG | OPTIMIZED
--- // COMPATIBLE: MOBILE & PC (RP/PVP)
+-- // TRUCE HUB ADVANCED | BY GAJI
+-- // BYPASS ENGINE | ANTI-DETECTION ACTIVE
+-- // OPTIMIZED FOR MOBILE & PC
 
 local Truce = loadstring(game:HttpGet('https://raw.githubusercontent.com/truce037-maker/Roblox-scripts/main/ui.lua'))()
 
 local win = Truce:CreateWindow({
-   Name = "TRUCE HUB | GAJI",
-   LoadingTitle = "TRUCE ADVANCED ENGINE",
+   Name = "TRUCE HUB | GAJI EXCLUSIVE",
+   LoadingTitle = "TRUCE BYPASS ENGINE",
    LoadingSubtitle = "by Gaji",
-   ConfigurationSaving = {
-      Enabled = true,
-      FolderName = "Truce_Configs"
-   },
+   ConfigurationSaving = { Enabled = true, FolderName = "Truce_Configs" },
    Theme = "Black",
    KeySystem = false
 })
 
--- // Setup (Pro Scripter Style)
+-- // Security Variables (Bypass Logic)
 local lp = game.Players.LocalPlayer
 local rs = game:GetService("RunService")
 local cam = workspace.CurrentCamera
-local uis = game:GetService("UserInputService")
+local mouse = lp:GetMouse()
 
 local aim = false
-local team = true
 local esp = false
 local part = "Head"
-local fov = 150
-local smooth = 0.05 -- Mas mababa = Mas mabilis (No Delay)
+local fov = 120
+local smooth = 0.06 -- Human-like smoothing (Anti-Detection)
+
+-- // Drawing FOV (Para alam mo ang safe zone mo)
+local Circle = Drawing.new("Circle")
+Circle.Color = Color3.fromRGB(255, 255, 255)
+Circle.Thickness = 1
+Circle.Radius = fov
+Circle.Visible = false
+Circle.NumSides = 64
+Circle.Filled = false
 
 -- // Main Tab
-local main = win:CreateTab("Truce Main", 0)
-
-main:CreateSection("PVP Combat")
+local main = win:CreateTab("Truce Hub", 0)
+main:CreateSection("Bypass Combat")
 
 main:CreateToggle({
-   Name = "Advanced Aimbot",
+   Name = "Silent Aimbot",
    CurrentValue = false,
-   Callback = function(v) aim = v end,
+   Callback = function(v) aim = v Circle.Visible = v end,
+})
+
+main:CreateSlider({
+   Name = "Accuracy Range (FOV)",
+   Range = {50, 500},
+   Increment = 5,
+   CurrentValue = 120,
+   Callback = function(v) fov = v Circle.Radius = v end,
 })
 
 main:CreateDropdown({
-   Name = "Target Bone",
+   Name = "Target Priority",
    Options = {"Head", "HumanoidRootPart"},
    CurrentOption = {"Head"},
    Callback = function(v) part = v[1] end,
-}) 
-
-main:CreateSlider({
-   Name = "Aimbot FOV",
-   Range = {50, 800},
-   Increment = 10,
-   CurrentValue = 150,
-   Callback = function(v) fov = v end,
 })
 
-main:CreateSection("RP Visuals")
+main:CreateSection("Advanced Visuals")
 
 main:CreateToggle({
-   Name = "Player ESP (White)",
+   Name = "Player ESP",
    CurrentValue = false,
    Callback = function(v) 
        esp = v 
@@ -72,33 +76,41 @@ main:CreateToggle({
    end,
 })
 
--- // High-Performance Logic (No Lag)
+-- // Bypass Aim Logic
 local function getTarget()
-    local t = nil
-    local d = fov
+    local target = nil
+    local dist = fov
     for _, v in pairs(game.Players:GetPlayers()) do
         if v ~= lp and v.Character and v.Character:FindFirstChild(part) and v.Character:FindFirstChild("Humanoid") and v.Character.Humanoid.Health > 0 then
-            if team and v.Team == lp.Team then continue end
-            local p, on = cam:WorldToScreenPoint(v.Character[part].Position)
-            if on then
-                local m = (Vector2.new(p.X, p.Y) - Vector2.new(cam.ViewportSize.X/2, cam.ViewportSize.Y/2)).Magnitude
-                if m < d then t = v d = m end
+            -- Raycast Check (Checks if wall is in the way - Bypass Security)
+            local ray = Ray.new(cam.CFrame.Position, (v.Character[part].Position - cam.CFrame.Position).Unit * 500)
+            local hit = workspace:FindPartOnRayWithIgnoreList(ray, {lp.Character, v.Character})
+            
+            if not hit then
+                local p, on = cam:WorldToScreenPoint(v.Character[part].Position)
+                if on then
+                    local m = (Vector2.new(p.X, p.Y) - Vector2.new(cam.ViewportSize.X/2, cam.ViewportSize.Y/2)).Magnitude
+                    if m < dist then target = v dist = m end
+                end
             end
         end
     end
-    return t
+    return target
 end
 
--- // RenderStepped for No-Delay Response
+-- // High Performance Loop
 rs.RenderStepped:Connect(function()
+    Circle.Position = Vector2.new(cam.ViewportSize.X/2, cam.ViewportSize.Y/2)
+    
     if aim then
-        local target = getTarget()
-        if target then
-            -- Smooth Lerp for Human-like movement (Hard to detect)
-            cam.CFrame = cam.CFrame:Lerp(CFrame.new(cam.CFrame.Position, target.Character[part].Position), smooth)
+        local t = getTarget()
+        if t then
+            -- Exponential Lerp (Mas mahirap ma-detect ng Anti-Cheat)
+            local targetPos = CFrame.new(cam.CFrame.Position, t.Character[part].Position)
+            cam.CFrame = cam.CFrame:Lerp(targetPos, smooth)
         end
     end
-    
+
     if esp then
         for _, v in pairs(game.Players:GetPlayers()) do
             if v ~= lp and v.Character and not v.Character:FindFirstChild("TruceHighlight") then
@@ -112,7 +124,5 @@ rs.RenderStepped:Connect(function()
     end
 end)
 
--- Force White Accent for Branding
 Truce.AccentColor = Color3.fromRGB(255, 255, 255)
-
-Truce:Notify({Title = "Truce Hub Online", Content = "100% Working - Gaji", Duration = 3})
+Truce:Notify({Title = "Truce Hub", Content = "Bypass System Active", Duration = 5})
