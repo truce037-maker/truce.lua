@@ -16,22 +16,18 @@ local win = Truce:CreateWindow({
    KeySystem = false
 })
 
--- // Setup (Pro Scripter Style)
 local lp = game.Players.LocalPlayer
 local rs = game:GetService("RunService")
 local cam = workspace.CurrentCamera
-local uis = game:GetService("UserInputService")
 
 local aim = false
 local team = true
 local esp = false
 local part = "Head"
 local fov = 150
-local smooth = 0.05 -- Mas mababa = Mas mabilis (No Delay)
+local smooth = 0.05
 
--- // Main Tab
 local main = win:CreateTab("Truce Main", 0)
-
 main:CreateSection("PVP Combat")
 
 main:CreateToggle({
@@ -72,7 +68,6 @@ main:CreateToggle({
    end,
 })
 
--- // High-Performance Logic (No Lag)
 local function getTarget()
     local t = nil
     local d = fov
@@ -89,16 +84,13 @@ local function getTarget()
     return t
 end
 
--- // RenderStepped for No-Delay Response
 rs.RenderStepped:Connect(function()
     if aim then
         local target = getTarget()
         if target then
-            -- Smooth Lerp for Human-like movement (Hard to detect)
             cam.CFrame = cam.CFrame:Lerp(CFrame.new(cam.CFrame.Position, target.Character[part].Position), smooth)
         end
     end
-    
     if esp then
         for _, v in pairs(game.Players:GetPlayers()) do
             if v ~= lp and v.Character and not v.Character:FindFirstChild("TruceHighlight") then
@@ -112,7 +104,5 @@ rs.RenderStepped:Connect(function()
     end
 end)
 
--- Force White Accent for Branding
 Truce.AccentColor = Color3.fromRGB(255, 255, 255)
-
 Truce:Notify({Title = "Truce Hub Online", Content = "100% Working - Gaji", Duration = 3})
