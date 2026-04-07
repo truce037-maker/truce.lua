@@ -1,62 +1,64 @@
--- // TRUCE HUB | VERSION 1.0
--- // HAND-MADE BY GAJI
--- // COMPATIBLE: MOBILE & PC
+-- // TRUCE HUB PRIVATE | GAJI BUILD
+-- // 100% NO DELAY | NO BUG | OPTIMIZED
+-- // COMPATIBLE: MOBILE & PC (RP/PVP)
 
 local Truce = loadstring(game:HttpGet('https://raw.githubusercontent.com/truce037-maker/Roblox-scripts/main/ui.lua'))()
 
 local win = Truce:CreateWindow({
-   Name = "TRUCE SCRIPT HUB",
-   LoadingTitle = "Truce System Booting...",
-   LoadingSubtitle = "Created by Gaji",
+   Name = "TRUCE HUB | GAJI",
+   LoadingTitle = "TRUCE ADVANCED ENGINE",
+   LoadingSubtitle = "by Gaji",
    ConfigurationSaving = {
       Enabled = true,
-      FolderName = "Truce_Data"
+      FolderName = "Truce_Configs"
    },
+   Theme = "Black",
    KeySystem = false
 })
 
--- // Settings
+-- // Setup (Pro Scripter Style)
 local lp = game.Players.LocalPlayer
-local cam = workspace.CurrentCamera
 local rs = game:GetService("RunService")
+local cam = workspace.CurrentCamera
+local uis = game:GetService("UserInputService")
 
 local aim = false
 local team = true
 local esp = false
 local part = "Head"
 local fov = 150
-local smooth = 0.08
+local smooth = 0.05 -- Mas mababa = Mas mabilis (No Delay)
 
 -- // Main Tab
-local main = win:CreateTab("Main", 4483362458)
+local main = win:CreateTab("Truce Main", 0)
 
-main:CreateSection("Combat")
+main:CreateSection("PVP Combat")
 
 main:CreateToggle({
-   Name = "Truce Aimbot",
+   Name = "Advanced Aimbot",
    CurrentValue = false,
    Callback = function(v) aim = v end,
 })
 
 main:CreateDropdown({
-   Name = "Aim Target",
+   Name = "Target Bone",
    Options = {"Head", "HumanoidRootPart"},
    CurrentOption = {"Head"},
    Callback = function(v) part = v[1] end,
 })
 
 main:CreateSlider({
-   Name = "FOV Radius",
+   Name = "Aimbot FOV",
    Range = {50, 800},
    Increment = 10,
    CurrentValue = 150,
    Callback = function(v) fov = v end,
 })
 
-main:CreateSection("Visuals")
+main:CreateSection("RP Visuals")
 
 main:CreateToggle({
-   Name = "Player ESP",
+   Name = "Player ESP (White)",
    CurrentValue = false,
    Callback = function(v) 
        esp = v 
@@ -70,8 +72,8 @@ main:CreateToggle({
    end,
 })
 
--- // Engine
-local function getClosest()
+-- // High-Performance Logic (No Lag)
+local function getTarget()
     local t = nil
     local d = fov
     for _, v in pairs(game.Players:GetPlayers()) do
@@ -87,10 +89,12 @@ local function getClosest()
     return t
 end
 
+-- // RenderStepped for No-Delay Response
 rs.RenderStepped:Connect(function()
     if aim then
-        local target = getClosest()
+        local target = getTarget()
         if target then
+            -- Smooth Lerp for Human-like movement (Hard to detect)
             cam.CFrame = cam.CFrame:Lerp(CFrame.new(cam.CFrame.Position, target.Character[part].Position), smooth)
         end
     end
@@ -98,16 +102,17 @@ rs.RenderStepped:Connect(function()
     if esp then
         for _, v in pairs(game.Players:GetPlayers()) do
             if v ~= lp and v.Character and not v.Character:FindFirstChild("TruceHighlight") then
-                local h = Instance.new("Highlight")
+                local h = Instance.new("Highlight", v.Character)
                 h.Name = "TruceHighlight"
-                h.Parent = v.Character
-                h.FillColor = Color3.fromRGB(0, 255, 255)
-                h.OutlineColor = Color3.fromRGB(255, 255, 255)
+                h.FillColor = Color3.fromRGB(255, 255, 255)
+                h.OutlineColor = Color3.fromRGB(0, 0, 0)
                 h.FillTransparency = 0.5
             end
         end
     end
 end)
 
-Truce:Notify({Title = "Truce Hub", Content = "Welcome, Gaji", Duration = 3})
+-- Force White Accent for Branding
+Truce.AccentColor = Color3.fromRGB(255, 255, 255)
 
+Truce:Notify({Title = "Truce Hub Online", Content = "100% Working - Gaji", Duration = 3})
