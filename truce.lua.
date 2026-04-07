@@ -45,7 +45,7 @@ main:CreateDropdown({
    Options = {"Head", "HumanoidRootPart"},
    CurrentOption = {"Head"},
    Callback = function(v) part = v[1] end,
-})
+}) 
 
 main:CreateSlider({
    Name = "Aimbot FOV",
