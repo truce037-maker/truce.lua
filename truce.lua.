@@ -1,6 +1,6 @@
 -- // TRUCE HUB ADVANCED | BY GAJI
 -- // BYPASS ENGINE | ANTI-DETECTION ACTIVE
--- // OPTIMIZED FOR MOBILE & PC
+-- // VERSION: 2.0 (BLACK & WHITE EDITION)
 
 local Truce = loadstring(game:HttpGet('https://raw.githubusercontent.com/truce037-maker/Roblox-scripts/main/ui.lua'))()
 
@@ -13,19 +13,18 @@ local win = Truce:CreateWindow({
    KeySystem = false
 })
 
--- // Security Variables (Bypass Logic)
+-- // Security & Setup
 local lp = game.Players.LocalPlayer
 local rs = game:GetService("RunService")
 local cam = workspace.CurrentCamera
-local mouse = lp:GetMouse()
 
 local aim = false
 local esp = false
 local part = "Head"
 local fov = 120
-local smooth = 0.06 -- Human-like smoothing (Anti-Detection)
+local smooth = 0.06 -- Human-like smoothing para iwas-ban
 
--- // Drawing FOV (Para alam mo ang safe zone mo)
+-- // Drawing FOV Circle (Visual Guide)
 local Circle = Drawing.new("Circle")
 Circle.Color = Color3.fromRGB(255, 255, 255)
 Circle.Thickness = 1
@@ -35,21 +34,27 @@ Circle.NumSides = 64
 Circle.Filled = false
 
 -- // Main Tab
-local main = win:CreateTab("Truce Hub", 0)
+local main = win:CreateTab("Truce Main", 0)
 main:CreateSection("Bypass Combat")
 
 main:CreateToggle({
    Name = "Silent Aimbot",
    CurrentValue = false,
-   Callback = function(v) aim = v Circle.Visible = v end,
+   Callback = function(v) 
+       aim = v 
+       Circle.Visible = v 
+   end,
 })
 
 main:CreateSlider({
-   Name = "Accuracy Range (FOV)",
+   Name = "Aimbot FOV",
    Range = {50, 500},
    Increment = 5,
    CurrentValue = 120,
-   Callback = function(v) fov = v Circle.Radius = v end,
+   Callback = function(v) 
+       fov = v 
+       Circle.Radius = v 
+   end,
 })
 
 main:CreateDropdown({
@@ -76,13 +81,13 @@ main:CreateToggle({
    end,
 })
 
--- // Bypass Aim Logic
+-- // High-Performance Bypass Logic
 local function getTarget()
     local target = nil
     local dist = fov
     for _, v in pairs(game.Players:GetPlayers()) do
         if v ~= lp and v.Character and v.Character:FindFirstChild(part) and v.Character:FindFirstChild("Humanoid") and v.Character.Humanoid.Health > 0 then
-            -- Raycast Check (Checks if wall is in the way - Bypass Security)
+            -- Raycast Check: Tinitignan kung may pader sa gitna niyo (Bypass Anti-Cheat)
             local ray = Ray.new(cam.CFrame.Position, (v.Character[part].Position - cam.CFrame.Position).Unit * 500)
             local hit = workspace:FindPartOnRayWithIgnoreList(ray, {lp.Character, v.Character})
             
@@ -90,7 +95,10 @@ local function getTarget()
                 local p, on = cam:WorldToScreenPoint(v.Character[part].Position)
                 if on then
                     local m = (Vector2.new(p.X, p.Y) - Vector2.new(cam.ViewportSize.X/2, cam.ViewportSize.Y/2)).Magnitude
-                    if m < dist then target = v dist = m end
+                    if m < dist then 
+                        target = v 
+                        dist = m 
+                    end
                 end
             end
         end
@@ -98,14 +106,14 @@ local function getTarget()
     return target
 end
 
--- // High Performance Loop
+-- // RenderStepped Engine (No Delay)
 rs.RenderStepped:Connect(function()
     Circle.Position = Vector2.new(cam.ViewportSize.X/2, cam.ViewportSize.Y/2)
     
     if aim then
         local t = getTarget()
         if t then
-            -- Exponential Lerp (Mas mahirap ma-detect ng Anti-Cheat)
+            -- Exponential Lerp: Mas smooth na camera lock (Iwas Detection)
             local targetPos = CFrame.new(cam.CFrame.Position, t.Character[part].Position)
             cam.CFrame = cam.CFrame:Lerp(targetPos, smooth)
         end
@@ -124,5 +132,6 @@ rs.RenderStepped:Connect(function()
     end
 end)
 
+-- // Force Branding & Notify
 Truce.AccentColor = Color3.fromRGB(255, 255, 255)
-Truce:Notify({Title = "Truce Hub", Content = "Bypass System Active", Duration = 5})
+Truce:Notify({Title = "Truce Hub", Content = "Bypass System Active - Gaji", Duration = 5})
